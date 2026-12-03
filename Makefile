@@ -91,11 +91,12 @@ generate-app-files:
 		--processed-data-dir $${PROCESSED_PATH:-/app/data/processed} \
 		--interim-data-dir $${INTERIM_PATH:-/app/data/interim} \
 		--data-version v0.50.1
-## Upload all gelos-app files (json, pmtiles, config.js) to s3://gelos-fm/
+## Upload all gelos-app files (json, pmtiles, config.js, chip GeoJSON) to s3://gelos-fm/
 .PHONY: upload-app-files
 upload-app-files:
 	python src/app_files_upload.py \
 		--processed-data-dir $${PROCESSED_PATH:-/app/data/processed} \
+		--interim-data-dir $${INTERIM_PATH:-/app/data/interim} \
 		--data-version v0.50.1
 
 ## Set up Python interpreter environment
