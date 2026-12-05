@@ -230,30 +230,6 @@ experiments:
     layer: "layer_23"
     label: "DINOv3 ViT-L/16 SAT-493M (RGB) | Temporal (4 steps)"
 
-  # --- exp036_olmoearth_v1_2_base_s2_timestamps ---
-  - data_version: "v0.50.1"
-    config: "exp036_olmoearth_v1_2_base_s2_timestamps"
-    strategy: "all_steps_of_middle_patch"
-    layer: "layer_0"
-    label: "OlmoEarth v1.2 Base | S2 | Temporal (4 steps)"
-  - data_version: "v0.50.1"
-    config: "exp036_olmoearth_v1_2_base_s2_timestamps"
-    strategy: "four_patches_from_april_to_june"
-    layer: "layer_0"
-    label: "OlmoEarth v1.2 Base | S2 | Spatial (1 step)"
-
-  # --- exp037_olmoearth_v1_2_base_s2_s1_timestamps ---
-  - data_version: "v0.50.1"
-    config: "exp037_olmoearth_v1_2_base_s2_s1_timestamps"
-    strategy: "all_steps_of_middle_patch"
-    layer: "layer_0"
-    label: "OlmoEarth v1.2 Base | S2+S1 | Temporal (4 steps)"
-  - data_version: "v0.50.1"
-    config: "exp037_olmoearth_v1_2_base_s2_s1_timestamps"
-    strategy: "four_patches_from_april_to_june"
-    layer: "layer_0"
-    label: "OlmoEarth v1.2 Base | S2+S1 | Spatial (1 step)"
-
   # --- exp038_prithvi300_tl ---
   - data_version: "v0.50.1"
     config: "exp038_prithvi300_tl"
@@ -287,6 +263,37 @@ experiments:
     strategy: "four_patches_from_april_to_june"
     layer: "layer_31"
     label: "Prithvi 600M TL | S2 (6-band) | Time + location | Spatial (1 step)"
+
+  # --- exp042_olmoearth_v1_3_base_s2_timestamps ---
+  - data_version: "v0.50.1"
+    config: "exp042_olmoearth_v1_3_base_s2_timestamps"
+    strategy: "all_steps_of_middle_patch"
+    layer: "layer_0"
+    label: "OlmoEarth v1.3 Base | S2 | Temporal (4 steps)"
+  - data_version: "v0.50.1"
+    config: "exp042_olmoearth_v1_3_base_s2_timestamps"
+    strategy: "four_patches_from_april_to_june"
+    layer: "layer_0"
+    label: "OlmoEarth v1.3 Base | S2 | Spatial (1 step)"
+
+  # --- exp043_olmoearth_v1_3_base_s2_s1_timestamps ---
+  - data_version: "v0.50.1"
+    config: "exp043_olmoearth_v1_3_base_s2_s1_timestamps"
+    strategy: "all_steps_of_middle_patch"
+    layer: "layer_0"
+    label: "OlmoEarth v1.3 Base | S2+S1 | Temporal (4 steps)"
+  - data_version: "v0.50.1"
+    config: "exp043_olmoearth_v1_3_base_s2_s1_timestamps"
+    strategy: "four_patches_from_april_to_june"
+    layer: "layer_0"
+    label: "OlmoEarth v1.3 Base | S2+S1 | Spatial (1 step)"
+
+  # --- exp046_olmoearth_v1_3_embeddings_middle_patch ---
+  - data_version: "v0.50.1"
+    config: "exp046_olmoearth_v1_3_embeddings_middle_patch"
+    strategy: "middle_patch"
+    layer: "middle_patch"
+    label: "OlmoEarth v1.3 Precomputed (128-d) | Annual (Center Patch)"
 
 comp_metrics:
   - type: pca_ablation_comparison

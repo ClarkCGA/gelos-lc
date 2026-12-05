@@ -335,7 +335,7 @@ class GELOSLCTimeLocationDataSet(GELOSLCMetadataDataSet):
     Select per experiment config with
     ``data.init_args.dataset_class: src.gelosdataset_lc.GELOSLCTimeLocationDataSet``.
     Kept separate from :class:`GELOSLCMetadataDataSet` so the OlmoEarth
-    timestamp experiments (exp036/exp037) keep emitting timestamps only and
+    timestamp experiments (exp042-exp045) keep emitting timestamps only and
     their batches are unchanged.
     """
 

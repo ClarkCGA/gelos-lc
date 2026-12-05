@@ -58,8 +58,11 @@ packaging = "<25"
 # Python-level deps come through pip so pixi resolves the same package
 # universe Docker does. torch/torchvision are pinned to match the
 # pytorch/pytorch:2.7.1-cuda12.8 base image used by the Dockerfile (and
-# olmoearth-pretrain's torch>=2.7,<2.8 bound) — bump as a pair when the
-# Dockerfile base image moves.
+# terratorch 1.1.1) — bump as a pair when the Dockerfile base image moves.
+# The released olmoearth-pretrain 0.1.x bounded torch to >=2.7,<2.8; the
+# upstream snapshot pinned below declares torch>=2.9,<2.10 instead, but the
+# inference path gelos uses runs on 2.7.1, so the `dependency-overrides` entry
+# further down keeps torch here.
 [tool.pixi.pypi-dependencies]
 awscli = "*"
 boto3 = "*"
@@ -67,6 +70,10 @@ mkdocs = "*"
 python-dotenv = "*"
 torch = "==2.7.*"
 torchvision = "==0.22.*"
+# terratorch 1.1.1 -> albumentations==1.4.10 holds numpy <2, and pyarrow 26+
+# will not import on numpy 1.x (pyarrow does not declare numpy, so the solver
+# cannot see it). Same cap as the Dockerfile's gelos install.
+pyarrow = ">=23,<26"
 
 [tool.pixi.pypi-dependencies.src]
 path = "."
@@ -75,11 +82,34 @@ editable = true
 # gelos is pinned to the same tag as the Dockerfile's GELOS_VERSION so the
 # local env and the images resolve the same gelos (and its dependency tree,
 # incl. olmoearth-pretrain, which unit tests need to import the OlmoEarth
-# backbone). Bump both together. v0.9.0 adds the kNN geographic-distance metric and plots (gelos#85). v0.8.0 brought the Prithvi TL wrapper
+# backbone). Bump both together. v0.12.0 adds the OlmoEarth v1.3 Base backbone
+# (gelos#100, `olmoearth_v1_3_base[_s1s2]`, used by exp042-exp045) and the
+# OlmoEarth v1.3 precomputed-embeddings backend (gelos#101,
+# `cloud_embedding.backend: olmoearth`, used by exp046; needs the
+# `olmoearth-embeddings` extra for zarr + aiohttp). v0.10-v0.11 brought
+# OlmoEarth band subsets and the v1 factory deprecation (gelos#81), the
+# optional `figure_format` (gelos#95) and figures that are always recreated by
+# analysis (gelos#97). v0.9.0 adds the kNN geographic-distance metric and plots
+# (gelos#85). v0.8.0 brought the Prithvi TL wrapper
 # (gelos#78, `prithvi_eo_v2_*_tl_coords`, used by exp038/exp039) and per-config
 # figure folders (gelos#89). `make dev-install` can still overlay an editable
 # ../gelos checkout on top for gelos development.
 [tool.pixi.pypi-dependencies.gelos]
 git = "https://github.com/ClarkCGA/gelos.git"
-tag = "v0.11.0"
-extras = ["alphaearth"]
+tag = "v0.12.0"
+extras = ["alphaearth", "olmoearth-embeddings"]
+
+# OlmoEarth v1.3 (allenai/OlmoEarth-v1_3-Base) needs olmoearth_pretrain's
+# AttentionPoolerConfig, which no PyPI release (<=0.1.2) ships, so the env
+# takes the upstream snapshot gelos pins instead. Keep the SHA in sync with
+# `_OLMOEARTH_PRETRAIN_V1_3_SNAPSHOT` in gelos/backbones/olmoearth_backbone.py
+# and with OLMOEARTH_PRETRAIN_SNAPSHOT in the Dockerfile; switch back to a PyPI
+# version once a release includes it.
+[tool.pixi.pypi-dependencies.olmoearth-pretrain]
+url = "https://github.com/allenai/olmoearth_pretrain/archive/7353d1b5105a3ad662809a700c98065fc711f4ab.tar.gz"
+
+# The snapshot declares torch>=2.9,<2.10, which would fight the torch==2.7.*
+# pin above (base image / terratorch 1.1.1). Override it: gelos only uses the
+# snapshot's inference path, which runs on torch 2.7.1.
+[tool.pixi.pypi-options.dependency-overrides]
+torch = "==2.7.*"
