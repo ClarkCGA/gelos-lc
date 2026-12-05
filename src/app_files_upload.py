@@ -18,6 +18,9 @@ def upload(
     processed_data_dir: Path = typer.Option(
         Path("/app/data/processed"), help="Processed data directory"
     ),
+    interim_data_dir: Path = typer.Option(
+        Path("/app/data/interim"), help="Interim data directory"
+    ),
     data_version: str = typer.Option("v0.50.1", help="Data version string"),
     bucket: str = typer.Option("gelos-fm", help="Target S3 bucket name"),
 ):
@@ -49,6 +52,17 @@ def upload(
     upload_dir(json_dir, "json")
     upload_dir(pmtiles_dir, "pmtiles")
     upload_dir(config_dir, "config")
+
+    # chip footprints as GeoJSON, for users who want the raw polygons rather than PMTiles
+    geojson_path = interim_data_dir / data_version / "gelos_app_chip_tracker.geojson"
+    if geojson_path.exists():
+        key = "geojson/gelos_chip_tracker.geojson"
+        s3_client.upload_file(
+            str(geojson_path), bucket, key, ExtraArgs={"ContentType": "application/geo+json"}
+        )
+        typer.echo(f"Uploaded {geojson_path} -> s3://{bucket}/{key}")
+    else:
+        typer.echo(f"WARNING: {geojson_path} does not exist, skipping geojson upload")
 
 
 if __name__ == "__main__":

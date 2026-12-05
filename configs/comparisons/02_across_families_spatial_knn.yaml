@@ -1,8 +1,8 @@
 # Each family is represented by its largest model on its fullest input set:
-# Prithvi 600M (S2 6-band, no TL), OlmoEarth v1.3 Base (S2+S1),
-# Terramind V1 Large (S2+S1), plus the two precomputed annual products side by
-# side: OlmoEarth v1.3 precomputed embeddings (128-d) and AlphaEarth.
-comparison_name: "Spatial kNN (GSD & Latitude Difference) — 2: Across Families (Prithvi 600M, OlmoEarth v1.3 Base, Terramind Large, OlmoEarth v1.3 Precomputed, AlphaEarth)"
+# Prithvi 600M (S2 6-band, no TL), OlmoEarth v1.2 Base (S2+S1),
+# Terramind V1 Large (S2+S1), AlphaEarth (annual embedding), DINOv3 ViT-B/16 web
+# (RGB), DINOv3 ViT-L/16 SAT-493M (RGB).
+comparison_name: "Spatial kNN (GSD & Latitude Difference) — 2: Across Families (Prithvi 600M, OlmoEarth v1.2 Base, Terramind Large, AlphaEarth, DINOv3, DINOv3 SAT)"
 
 class_labels:
   "1": "Water"
@@ -43,6 +43,18 @@ experiments:
     layer: "middle_patch"
     label: "AlphaEarth | Annual (Center Patch)"
     color: "#6a3d9a"
+  - data_version: "v0.50.1"
+    config: "exp034_dinov3_rgb_middle_patch"
+    strategy: "all_steps_of_middle_patch"
+    layer: "layer_11"
+    label: "DINOv3 ViT-B/16 web (RGB)"
+    color: "#5c6bc0"
+  - data_version: "v0.50.1"
+    config: "exp035_dinov3_sat_rgb_middle_patch"
+    strategy: "all_steps_of_middle_patch"
+    layer: "layer_23"
+    label: "DINOv3 ViT-L/16 SAT-493M (RGB)"
+    color: "#8d6e63"
 
 comp_metrics:
   - type: knn_geo_distance_comparison
