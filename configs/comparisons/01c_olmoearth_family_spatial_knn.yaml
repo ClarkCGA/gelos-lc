@@ -1,4 +1,4 @@
-comparison_name: "Spatial kNN (GSD & Latitude Difference) — 1c: OlmoEarth v1.2 Base Family (S2 vs S2+S1) vs Spectral Bands"
+comparison_name: "Spatial kNN (GSD & Latitude Difference) — 1c: OlmoEarth v1.3 Base Family (S2 vs S2+S1 vs Precomputed) vs Spectral Bands"
 
 class_labels:
   "1": "Water"
@@ -10,17 +10,23 @@ class_labels:
 
 experiments:
   - data_version: "v0.50.1"
-    config: "exp036_olmoearth_v1_2_base_s2_timestamps"
+    config: "exp042_olmoearth_v1_3_base_s2_timestamps"
     strategy: "all_steps_of_middle_patch"
     layer: "layer_0"
-    label: "OlmoEarth v1.2 Base | S2 (12-band) | Temporal (4 steps)"
+    label: "OlmoEarth v1.3 Base | S2 (12-band) | Temporal (4 steps)"
     color: "#7cb342"
   - data_version: "v0.50.1"
-    config: "exp037_olmoearth_v1_2_base_s2_s1_timestamps"
+    config: "exp043_olmoearth_v1_3_base_s2_s1_timestamps"
     strategy: "all_steps_of_middle_patch"
     layer: "layer_0"
-    label: "OlmoEarth v1.2 Base | S2+S1 | Temporal (4 steps)"
+    label: "OlmoEarth v1.3 Base | S2+S1 | Temporal (4 steps)"
     color: "#1565c0"
+  - data_version: "v0.50.1"
+    config: "exp046_olmoearth_v1_3_embeddings_middle_patch"
+    strategy: "middle_patch"
+    layer: "middle_patch"
+    label: "OlmoEarth v1.3 Precomputed (128-d) | Annual (Center Patch)"
+    color: "#ad1457"
   - data_version: "v0.50.1"
     config: "exp017_spectral_bands_s2_full_middle_patch"
     strategy: "all_steps_of_middle_patch"

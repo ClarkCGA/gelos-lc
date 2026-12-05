@@ -12,10 +12,10 @@ Example::
 
     python src/compare_model_results.py \\
         --processed-data-dir /app/data/processed --data-version v0.50.1 \\
-        --name 16_olmoearth_timestamps \\
-        --experiment exp030_olmoearth_v1_2_base_s2:all_steps_of_middle_patch:layer_0:"S2 | Generic date" \\
-        --experiment exp036_olmoearth_v1_2_base_s2_timestamps:all_steps_of_middle_patch:layer_0:"S2 | Real dates" \\
-        --pair "S2 | Generic date":"S2 | Real dates"
+        --name olmoearth_v1_3_sensors \\
+        --experiment exp042_olmoearth_v1_3_base_s2_timestamps:all_steps_of_middle_patch:layer_0:"S2" \\
+        --experiment exp043_olmoearth_v1_3_base_s2_s1_timestamps:all_steps_of_middle_patch:layer_0:"S2+S1" \\
+        --pair "S2":"S2+S1"
 """
 
 from dataclasses import dataclass
@@ -207,7 +207,7 @@ def compare(
     experiment: list[str] = typer.Option(
         ..., "--experiment", help="Repeatable CONFIG:STRATEGY:LAYER:LABEL"
     ),
-    name: str = typer.Option(..., help="Output stem, e.g. 16_olmoearth_timestamps"),
+    name: str = typer.Option(..., help="Output stem, e.g. olmoearth_v1_3_sensors"),
     processed_data_dir: Path = typer.Option(
         Path(os.environ.get("PROCESSED_PATH", "/app/data/processed")),
         help="Processed data directory (analysis outputs)",

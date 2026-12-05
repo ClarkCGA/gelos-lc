@@ -1,4 +1,4 @@
-comparison_name: "OlmoEarth V1.2 Base Input Band Ablation @ Temporal (4 steps)"
+comparison_name: "OlmoEarth V1.3 Base Input Band Ablation @ Temporal (4 steps)"
 
 class_labels:
   "1": "Water"
@@ -10,17 +10,17 @@ class_labels:
 
 experiments:
   - data_version: "v0.50.1"
-    config: "exp036_olmoearth_v1_2_base_s2_timestamps"
+    config: "exp042_olmoearth_v1_3_base_s2_timestamps"
     strategy: "all_steps_of_middle_patch"
     layer: "layer_0"
     label: "Control"
   - data_version: "v0.50.1"
-    config: "exp040_olmoearth_v1_2_base_s2_timestamps_blue_perturb"
+    config: "exp044_olmoearth_v1_3_base_s2_timestamps_blue_perturb"
     strategy: "all_steps_of_middle_patch"
     layer: "layer_0"
     label: "S2L2A Blue +10% noise"
   - data_version: "v0.50.1"
-    config: "exp041_olmoearth_v1_2_base_s2_timestamps_nir_perturb"
+    config: "exp045_olmoearth_v1_3_base_s2_timestamps_nir_perturb"
     strategy: "all_steps_of_middle_patch"
     layer: "layer_0"
     label: "S2L2A NIR Narrow +10% noise"

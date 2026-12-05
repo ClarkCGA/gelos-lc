@@ -231,7 +231,7 @@ def test_metadata_dataset_batch_has_timestamps(dummy_gelos_data):
     assert batch["timestamps"].shape == (1, 4, 3)
     assert batch["timestamps"].dtype == torch.long
     assert batch["timestamps"][0].tolist() == EXPECTED_S2_TIMESTAMPS
-    # The metadata class deliberately emits timestamps only (exp036/exp037
+    # The metadata class deliberately emits timestamps only (exp042-exp045
     # batches stay unchanged); location lives in GELOSLCTimeLocationDataSet
     # (Prithvi TL, issue #50).
     assert "location" not in batch

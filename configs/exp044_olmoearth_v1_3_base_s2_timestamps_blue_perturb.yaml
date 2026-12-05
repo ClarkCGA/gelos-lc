@@ -1,23 +1,19 @@
-# Timestamp variant of exp030 (OlmoEarth V1.2 Base S2), identical except for
-# the dataset class, experiment name and title.
+# Blue band perturbation of exp042 (OlmoEarth V1.3 Base S2, real S2 acquisition
+# dates via GELOSLCMetadataDataSet): S2L2A BLUE is blended 90/10 with Gaussian
+# noise drawn from that band's own mean/std. Everything else matches exp042 so each
+# chip pairs with itself in the control
+# (comparisons/06d_olmoearth_band_ablation_middle_patch).
 #
-# Baseline exp030 never overrides the gelos dataset metadata hooks, so the
-# OlmoEarth backbone falls back to the constant dummy date [15, 0, 2020]
-# (day 15, January, 2020) for all four timesteps of every chip. This config
-# selects GELOSLCMetadataDataSet, which threads each chip's real Sentinel-2
-# acquisition dates (chip tracker `s2l2a_dates`) through the gelos#79
-# `_get_timestamps` hook -> batch["timestamps"] (B, T, 3) -> backbone
-# set_batch_timestamps, so the temporal encoding reflects true seasonality.
+# v1.3 supersedes the OlmoEarth V1.2 Base experiments in this repo: their
+# configs were removed. Apart from the checkpoint (`olmoearth_v1_3_base`,
+# allenai/OlmoEarth-v1_3-Base), the experiment name and the title, this config
+# is identical to the V1.2 Base S2 blue perturbation config it replaces.
 #
-# OlmoEarth consumes only the MONTH of each timestamp (olmoearth_pretrain
-# nn/flexi_vit.py, `months = timestamps[:, :, 1]`; day and year are unused), so
-# differences vs exp030 isolate the effect of real-month vs all-January
-# seasonality encoding. Location is not threaded: no gelos backbone consumes it.
-#
-# Bands, transforms, temporal_pooling: keep, spatial_pooling: 4, extraction
-# strategies, metrics and models are byte-identical to exp030 so slices and
-# artifact prefixes line up for the comparison configs (16_*, 17a_*).
-experiment_name: "OlmoEarth V1.2 Base S2"
+# Needs gelos >= v0.12.0 (`olmoearth_v1_3_base`, gelos#100) and an
+# olmoearth-pretrain build with AttentionPoolerConfig: no PyPI release
+# (<= 0.1.2) has it, so pyproject.toml and the Dockerfile pin the upstream
+# snapshot gelos names.
+experiment_name: "OlmoEarth V1.3 Base S2 - Blue Band Perturbation"
 data_version: "v0.50.1"
 chip_tracker: "gelos_chip_tracker.geojson"
 chip_id_column: "id"
@@ -34,7 +30,7 @@ trainer:
 data:
   class_path: gelos.gelosdatamodule.GELOSDataModule
   init_args:
-    # Opt-in subclass that returns real S2 acquisition dates via _get_timestamps
+    # Returns real S2 acquisition dates via _get_timestamps (as in exp042)
     dataset_class: src.gelosdataset_lc.GELOSLCMetadataDataSet
     batch_size: 1
     num_workers: 0
@@ -57,6 +53,9 @@ data:
       - WATER_VAPOR
       - SWIR_1
       - SWIR_2
+    perturb_bands:
+      S2L2A:
+        BLUE: 0.1
     transform:
       - class_path: terratorch.datasets.transforms.FlattenTemporalIntoChannels
       - class_path: albumentations.augmentations.geometric.resize.Resize
@@ -71,11 +70,11 @@ data:
 
 model:
   class_path: terratorch.tasks.EmbeddingGenerationTask
-  title: OlmoEarth V1.2 Base S2 + Timestamps
+  title: OlmoEarth V1.3 Base S2
   init_args:
-    model: olmoearth_v1_2_base
+    model: olmoearth_v1_3_base
     model_args:
-      model_id: allenai/OlmoEarth-v1_2-Base
+      model_id: allenai/OlmoEarth-v1_3-Base
       pretrained: True
       patch_size: 4
       # keep: return per-timestep tokens (time-major) instead of the temporal
@@ -130,36 +129,6 @@ embedding_extraction_strategies:
       - start: 14
         stop: null
         step: 36
-    transforms:
-      - type: tsne
-      - type: umap
-    metrics:
-      - type: pca_ablation
-        params:
-          variance_thresholds: [0.8, 0.85, 0.9, 0.95, 0.99]
-      - type: knn_purity
-        params:
-          k_values: [1, 2, 5, 10, 20, 50]
-      - type: knn_geo_distance
-        params:
-          k_values: [1, 2, 5, 10, 20, 50]
-    plots:
-      - type: scatter_2d
-        transform: tsne
-        params:
-          axis_lim: 160
-      - type: scatter_2d
-        transform: umap
-        params:
-          axis_lim: ~
-      - type: temporal_cosine_similarity
-        transform: raw
-        params:
-          n_timesteps: 4
-          timestep_labels: ["Jan-Mar", "Apr-Jun", "Jul-Sep", "Oct-Dec"]
-    models:
-      - type: random_forest
-        transform: raw
   # All 36 patches of a single timestep (t=1, Apr-Jun): tokens 36-71.
   # Central 4 patches of a single timestep (t=1, Apr-Jun): within-timestep
   # patches 13-16 -> tokens 49-52, mirroring exp013 -> 4*768 dims/chip, the
@@ -170,31 +139,6 @@ embedding_extraction_strategies:
       - start: 49
         stop: 53
         step: 1
-    transforms:
-      - type: tsne
-      - type: umap
-    metrics:
-      - type: pca_ablation
-        params:
-          variance_thresholds: [0.8, 0.85, 0.9, 0.95, 0.99]
-      - type: knn_purity
-        params:
-          k_values: [1, 2, 5, 10, 20, 50]
-      - type: knn_geo_distance
-        params:
-          k_values: [1, 2, 5, 10, 20, 50]
-    plots:
-      - type: scatter_2d
-        transform: tsne
-        params:
-          axis_lim: 160
-      - type: scatter_2d
-        transform: umap
-        params:
-          axis_lim: ~
-    models:
-      - type: random_forest
-        transform: raw
 
 style:
   category_column: "lulc"

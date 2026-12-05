@@ -5,9 +5,9 @@
 </a>
 
 Geospatial Exploration of Latent Observation Space for Land Cover (GELOS-LC): evaluates
-geospatial foundation models (Prithvi EO V2, TerraMind V1, OlmoEarth, AlphaEarth, DINOv3) and
-spectral-band baselines on a multi-sensor (Sentinel-2, Sentinel-1, Landsat, DEM) land cover
-dataset. The pipeline is driven by the [`gelos`](https://github.com/ClarkCGA/gelos) library;
+geospatial foundation models (Prithvi EO V2, TerraMind V1, OlmoEarth v1.3 — both the local
+model and Ai2's precomputed embeddings —, AlphaEarth, DINOv3) and spectral-band baselines on a
+multi-sensor (Sentinel-2, Sentinel-1, Landsat, DEM) land cover dataset. The pipeline is driven by the [`gelos`](https://github.com/ClarkCGA/gelos) library;
 this repo holds the dataset class, experiment configs, and results.
 
 ## Setup
@@ -40,6 +40,10 @@ Build the images (rebuild after bumping `GELOS_VERSION` in the `Dockerfile`):
 ```bash
 docker compose build
 ```
+
+OlmoEarth v1.3 needs an `olmoearth-pretrain` build that no PyPI release ships yet, so the pixi
+env and the images carry a pinned upstream snapshot (see `pyproject.toml` and the
+`Dockerfile`); rebuild the images after pulling this bump.
 
 There are three compose services:
 
@@ -83,8 +87,8 @@ GPUS=0,1 scripts/run_pipeline.sh           # restrict to specific GPUs
 
 ```bash
 # one experiment
-docker compose run --rm prod python -m gelos.generation -y configs/exp024_olmoearth_v1_base_s2.yaml
-docker compose run --rm prod python -m gelos.analysis   -y configs/exp024_olmoearth_v1_base_s2.yaml
+docker compose run --rm prod python -m gelos.generation -y configs/exp042_olmoearth_v1_3_base_s2_timestamps.yaml
+docker compose run --rm prod python -m gelos.analysis   -y configs/exp042_olmoearth_v1_3_base_s2_timestamps.yaml
 
 # analysis for every config in configs/
 docker compose run --rm prod make analysis
@@ -98,12 +102,36 @@ Without `-y`, generation and analysis process every YAML in `/app/configs` and c
 processes every YAML in `/app/configs/comparisons`. Pass `--overwrite` to generation/analysis
 to recompute.
 
-Downstream random-forest accuracy comparisons for specific experiment sets:
+Downstream random-forest accuracy comparison for a specific experiment set (one
+`--experiment CONFIG:STRATEGY:LAYER:LABEL` per bar group):
 
 ```bash
-docker compose run --rm prod make compare-model-results             # OlmoEarth v1.2 generic vs real dates
-docker compose run --rm prod make compare-model-results-prithvi-tl  # Prithvi vs Prithvi TL
+docker compose run --rm prod python src/compare_model_results.py \
+    --name olmoearth_v1_3_sensors \
+    --experiment "exp042_olmoearth_v1_3_base_s2_timestamps:all_steps_of_middle_patch:layer_0:OlmoEarth v1.3 Base | S2" \
+    --experiment "exp043_olmoearth_v1_3_base_s2_s1_timestamps:all_steps_of_middle_patch:layer_0:OlmoEarth v1.3 Base | S2+S1"
 ```
+
+### Smoke-testing configs
+
+Before a full run, `scripts/smoke_configs.py` runs the real config files through
+`gelos.generation` on a few chips of the `v0.50.1-smoke` sample (2 per land cover class by
+default) and writes everything to a scratch directory, leaving `INTERIM_PATH` and
+`PROCESSED_PATH` untouched:
+
+```bash
+docker compose run --rm prod python scripts/smoke_configs.py \
+    configs/exp042_*.yaml configs/exp043_*.yaml configs/exp044_*.yaml \
+    configs/exp045_*.yaml configs/exp046_*.yaml \
+    --out-dir /tmp/smoke
+```
+
+It fails unless every config writes its `.embeddings_complete` marker, the output folders the
+comparison configs reference (`layer_*`, or the cloud extraction strategies), one embedding
+file per chip with a consistent shape, and — for precomputed embeddings — at least one chip
+with data. Add `--analysis --per-class 10` (or `--per-class 0` for all 300 chips) to also run
+`gelos.analysis`. `--raw-data-dir` defaults to `RAW_PATH`; `exp046` needs network access to
+`data.source.coop`.
 
 ### GELOS web app files
 
@@ -146,10 +174,11 @@ Run `make` with no arguments to list all targets.
 ├── pyproject.toml     <- Package metadata, ruff config, and pixi environment (pins gelos)
 │
 ├── configs
-│   ├── expNNN_*.yaml  <- One config per experiment (exp001–exp039): data module, model,
+│   ├── expNNN_*.yaml  <- One config per experiment (exp001–exp046): data module, model,
 │   │                     and embedding extraction strategies with transforms, plots, models
-│   └── comparisons    <- Cross-experiment comparison configs (01a_* … 06d_*), including
-│                         *_spatial_knn variants
+│   ├── comparisons    <- Cross-experiment comparison configs (01a_* … 06d_*), including
+│   │                     *_spatial_knn variants
+│   └── smoke          <- Smoke config for gelos's `make downstream-check`
 │
 ├── custom_modules     <- Placeholder package for custom modules
 │
@@ -184,7 +213,8 @@ Run `make` with no arguments to list all targets.
 │       └── v0.50.1           <- One folder per experiment config (data version v0.50.1)
 │
 ├── scripts
-│   └── run_pipeline.sh       <- Multi-GPU generation + analysis, then comparisons
+│   ├── run_pipeline.sh       <- Multi-GPU generation + analysis, then comparisons
+│   └── smoke_configs.py      <- Run experiment configs on a few smoke chips before a full run
 │
 ├── src                <- Installable package (`src`)
 │   ├── __init__.py
@@ -197,6 +227,7 @@ Run `make` with no arguments to list all targets.
 │
 └── tests
     ├── test_data.py
+    ├── test_olmoearth_v1_3.py
     ├── test_prithvi_tl.py
     └── utils.py
 ```

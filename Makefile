@@ -27,7 +27,7 @@ requirements:
 ## Install pixi env, then editable-install ../gelos so its deps come from pip
 .PHONY: dev-install
 dev-install: requirements
-	pip install -e "../gelos[alphaearth]"
+	pip install -e "../gelos[alphaearth,olmoearth-embeddings]" "pyarrow>=23,<26"
 
 
 
