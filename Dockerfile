@@ -16,7 +16,7 @@
 # used by GELOSLCMetadataDataSet) and OlmoEarth patch nodata masking (gelos#86).
 # Keep in sync with the gelos pin in pyproject.toml's
 # [tool.pixi.pypi-dependencies].
-ARG GELOS_VERSION=v0.12.0
+ARG GELOS_VERSION=v0.13.0
 
 # OlmoEarth v1.3 (allenai/OlmoEarth-v1_3-Base) needs olmoearth_pretrain's
 # AttentionPoolerConfig, which no PyPI release (<=0.1.2) ships yet, so every

@@ -96,7 +96,7 @@ editable = true
 # ../gelos checkout on top for gelos development.
 [tool.pixi.pypi-dependencies.gelos]
 git = "https://github.com/ClarkCGA/gelos.git"
-tag = "v0.12.0"
+tag = "v0.13.0"
 extras = ["alphaearth", "olmoearth-embeddings"]
 
 # OlmoEarth v1.3 (allenai/OlmoEarth-v1_3-Base) needs olmoearth_pretrain's

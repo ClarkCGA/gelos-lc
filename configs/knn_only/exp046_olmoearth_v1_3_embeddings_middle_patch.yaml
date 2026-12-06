@@ -1,0 +1,84 @@
+# OlmoEarth V1.3 precomputed embeddings (no model is run): the counterpart of
+# exp023 (AlphaEarth annual embeddings) for Ai2's published OlmoEarth v1.3
+# embedding store, read through gelos's `olmoearth` cloud-embedding backend
+# (gelos#101, gelos >= v0.12.0 with the `olmoearth-embeddings` extra).
+#
+# Source: the Ai2 OlmoEarth v1.3 embeddings Zarr store on Source Cooperative,
+# read over HTTPS (needs network access to data.source.coop), released under
+# the OlmoEarth Artifact License. The store holds one 128-d vector per 10 m
+# pixel per year; the year comes from the chip's first S2 filename (2023).
+#
+# Same shape as exp023 so the two precomputed products compare like for like:
+# the centre 16x16-pixel patch of each chip, flattened. Patch (2, 2) of the
+# 6x6 grid is token 14 of the model configs (exp042-exp045), and the vector is
+# 16 * 16 * 128 = 32768-d per chip (AlphaEarth: 16 * 16 * 64 = 16384).
+#
+# About 3 % of chips are entirely nodata in the store (water/ocean, store
+# gaps) and come back as all-NaN vectors; `null_handling: zero` zero-fills them
+# for analysis instead of dropping the rows, which would shrink every class.
+experiment_name: "OlmoEarth V1.3 Precomputed Embeddings (Center Patch)"
+data_version: "v0.50.1"
+chip_tracker: "gelos_chip_tracker.geojson"
+chip_id_column: "id"
+null_handling: zero
+
+data:
+  class_path: gelos.gelosdatamodule.GELOSDataModule
+  init_args:
+    dataset_class: src.gelosdataset_lc.GELOSLCDataSet
+    batch_size: 1
+    num_workers: 0
+    bands:
+      S2L2A:
+        - BLUE
+        - GREEN
+        - RED
+
+cloud_embedding:
+  backend: olmoearth
+  reference_sensor: S2L2A
+  patch_size: 16
+  year_strategy:
+    type: from_filename
+    sensor: S2L2A
+    pattern: '_(\d{4})\d{4}\.tif$'
+  init_args:
+    # Embedding width: 128 (full) or 64 (the matryoshka 64-d head, bands 0:64).
+    # 64-d and 128-d vectors are different spaces: never mix them in one
+    # comparison config.
+    dims: 128
+  extraction_strategies:
+    middle_patch:
+      title: "OlmoEarth V1.3 Precomputed (Center Patch)"
+      patches: center_1x1
+      pool: flatten
+
+embedding_extraction_strategies:
+  middle_patch:
+    title: "OlmoEarth V1.3 Precomputed (Center Patch)"
+    slice_args:
+      - {start: 0, stop: null, step: 1}
+    metrics:
+        - type: knn_purity
+          params:
+            k_values: [1, 2, 5, 10, 20, 50]
+        - type: knn_geo_distance
+          params:
+            k_values: [1, 2, 5, 10, 20, 50]
+
+style:
+  category_column: "lulc"
+  colors:
+    "1":  "#419bdf"
+    "2":  "#397d49"
+    "5":  "#e49635"
+    "7":  "#c4281b"
+    "8":  "#a59b8f"
+    "11": "#e3e2c3"
+  labels:
+    "1":  "Water"
+    "2":  "Trees"
+    "5":  "Crops"
+    "7":  "Built Area"
+    "8":  "Bare Ground"
+    "11": "Rangeland"

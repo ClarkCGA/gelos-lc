@@ -62,9 +62,6 @@ embedding_extraction_strategies:
       - type: tsne
       - type: umap
     metrics:
-        - type: pca_ablation
-          params:
-            variance_thresholds: [0.8, 0.85, 0.9, 0.95, 0.99]
         - type: knn_purity
           params:
             k_values: [1, 2, 5, 10, 20, 50]
